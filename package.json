@@ -1,0 +1,13 @@
+{
+  "name": "folkviljan-orust-hemsida",
+  "private": true,
+  "version": "2026.10.7",
+  "description": "Källkod och publicering för www.folkviljanorust.se (Folkviljan Orust)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npx --yes serve folkviljan-github-pages -p 8080"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
