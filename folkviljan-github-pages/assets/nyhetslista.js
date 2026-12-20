@@ -6,10 +6,8 @@
  * listorna från /nyheter.json efter att sidan laddats.
  *
  * Sidan navigerar utan omladdning (SPA), så vilken vy som gäller räknas ut
- * på nytt vid varje DOM-förändring i stället för en gång vid sidladdning.
- *
- *   /aktuellt/  – alla nyheter, grupperade per år, med filter på kategori
- *   /           – de tre senaste korten
+ * på nytt vid varje DOM-förändring, och listan kontrolleras mot det faktiska
+ * innehållet innan den ritas om.
  */
 (function () {
   var nyheter = null;
@@ -96,6 +94,25 @@
     return html;
   }
 
+  // Förväntad lista (slug-ordning) för aktuell vy och eventuellt filter
+  function forvantad(v) {
+    if (v === "start") return nyheter.slice(0, 3).map(function (n) { return n.slug; });
+    return nyheter
+      .filter(function (n) { return !valdKategori || n.category === valdKategori; })
+      .map(function (n) { return n.slug; });
+  }
+
+  // Stämmer listans länkar med det förväntade innehållet?
+  function stammer(ul, slugar) {
+    var lankar = ul.querySelectorAll('a[href^="/aktuellt/"]');
+    if (lankar.length !== slugar.length) return false;
+    for (var i = 0; i < slugar.length; i++) {
+      var href = String(lankar[i].getAttribute("href") || "");
+      if (href !== "/aktuellt/" + slugar[i]) return false;
+    }
+    return true;
+  }
+
   function ritaAktuellt(ul) {
     var lista = nyheter.filter(function (n) {
       return !valdKategori || n.category === valdKategori;
@@ -145,20 +162,19 @@
       var ul = hittaLista(v);
       if (!ul) return;
 
+      var slugar = forvantad(v);
+      var filterFinns = true;
+      if (v === "aktuellt") {
+        var f = document.getElementById("nyhetsfilter");
+        filterFinns = !!(f && f.isConnected);
+      }
+      if (stammer(ul, slugar) && filterFinns) return;
+
       if (v === "start") {
-        var sign = nyheter.map(function (n) { return n.slug; }).join(",");
-        if (ul.getAttribute("data-nl") !== sign) {
-          ul.innerHTML = nyheter.slice(0, 3).map(function (n) { return kort(n, true); }).join("");
-          ul.setAttribute("data-nl", sign);
-        }
+        ul.innerHTML = nyheter.slice(0, 3).map(function (n) { return kort(n, true); }).join("");
         return;
       }
-
-      var signA = (valdKategori || "") + "|" + nyheter.map(function (n) { return n.slug; }).join(",");
-      var filterFinns = document.getElementById("nyhetsfilter");
-      if (ul.getAttribute("data-nl") === signA && filterFinns && filterFinns.isConnected) return;
       ritaAktuellt(ul);
-      ul.setAttribute("data-nl", signA);
     } finally {
       applying = false;
     }
@@ -194,5 +210,4 @@
 
   // SPA-navigering: popstate täcker tillbaka-knappen, observer täcker länkklick
   window.addEventListener("popstate", function () { applicera(); });
-  window.addEventListener("pushstate", function () { applicera(); });
 }());
