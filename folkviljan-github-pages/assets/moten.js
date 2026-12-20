@@ -31,10 +31,10 @@
     return MANADER[m - 1] + " " + y;
   }
 
-  function farg(organ) {
-    if (organ === "kf") return "bg-sea";
-    if (organ === "ks") return "bg-ink";
-    return "bg-line";
+  function prickStyle(organ) {
+    if (organ === "kf") return "background-color:var(--color-sea)";
+    if (organ === "ks") return "background-color:var(--color-ink)";
+    return "background-color:var(--color-muted)";
   }
 
   fetch("/moten/moten.json")
@@ -70,11 +70,11 @@
           html +=
             '<li class="border-t border-line py-4">' +
             '<p class="text-xs font-semibold uppercase tracking-[0.16em] text-muted">' + esc(datumText(m.date)) + (m.time ? " · kl. " + esc(m.time) : "") + "</p>" +
-            '<p class="mt-2 flex items-center gap-3"><span class="size-1.5 shrink-0 rounded-full ' + farg(m.organ) + '"></span><span class="font-display text-2xl tracking-tight">' + esc(namn) + "</span></p>" +
+            '<p class="mt-2 flex items-center gap-3"><span class="size-1.5 shrink-0 rounded-full" style="' + prickStyle(m.organ) + '"></span><span class="font-display text-2xl tracking-tight">' + esc(namn) + "</span></p>" +
             (m.place ? '<p class="mt-1 text-sm text-muted">' + esc(m.place) + "</p>" : "") +
             (m.open ? '<p class="mt-1 text-sm text-muted">' + esc(m.open) + "</p>" : "") +
             (m.url
-              ? '<a class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-sea hover:underline" href="' + esc(m.url) + '" target="_blank" rel="noreferrer">Kommunens sida</a>'
+              ? '<a class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-sea hover:underline" href="' + esc(m.url) + '" target="_blank" rel="noreferrer">Kallelse och handlingar hos kommunen</a>'
               : "") +
             "</li>";
         });
