@@ -74,7 +74,7 @@
             (m.place ? '<p class="mt-1 text-sm text-muted">' + esc(m.place) + "</p>" : "") +
             (m.open ? '<p class="mt-1 text-sm text-muted">' + esc(m.open) + "</p>" : "") +
             (m.url
-              ? '<a class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-sea hover:underline" href="' + esc(m.url) + '" target="_blank" rel="noreferrer">Kommunens sida</a>'
+              ? '<a class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-sea hover:underline" href="' + esc(m.url) + '" target="_blank" rel="noreferrer">Kallelse och handlingar hos kommunen</a>'
               : "") +
             "</li>";
         });
