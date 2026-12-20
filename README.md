@@ -52,10 +52,4 @@ Skapar `dist/` från `folkviljan-github-pages/` (plus CNAME och `.nojekyll`).
 Push till `main` kör GitHub Actions: build → GitHub Pages.  
 Domän: `www.folkviljanorust.se` (filen `folkviljan-github-pages/CNAME`).
 
-## Bakgrund
-
-Sajten byggdes först i Grok med React / TanStack Start och exporterades till statiska filer. Den **kompletta, redigerbara versionen** av det som ligger live finns i `folkviljan-github-pages/`. Ändra filer där, committa och pusha.
-
-Den ursprungliga React-projektmappen (`src/`, komponenter) sparades inte i Git under kampanjen. Det här repot är därför källan i praktiken: det som byggs och publiceras är det som syns på folkviljanorust.se.
-
 Kontakt: info@folkviljanorust.se
