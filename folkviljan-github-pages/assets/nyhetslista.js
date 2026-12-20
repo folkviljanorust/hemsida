@@ -22,6 +22,10 @@
   var PIL =
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right size-4" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>';
 
+  // Samma ram som listan på /aktuellt/ (mx-auto max-w-6xl px-4 sm:px-6)
+  var FILTERKLASS =
+    "mx-auto max-w-6xl mb-6 flex flex-wrap gap-2 px-4 sm:px-6";
+
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -136,9 +140,10 @@
     if (!filter || !filter.isConnected) {
       filter = document.createElement("div");
       filter.id = "nyhetsfilter";
-      filter.className = "mb-8 flex flex-wrap gap-2";
+      filter.className = FILTERKLASS;
       ul.parentNode.insertBefore(filter, ul);
     }
+    filter.className = FILTERKLASS;
     filter.innerHTML = knappar(valdKategori);
     var knapparList = filter.querySelectorAll("button[data-kategori]");
     for (var i = 0; i < knapparList.length; i++) {
