@@ -5,16 +5,13 @@
  * så kort som ligger i HTML:en skrivs över. Skriptet bygger i stället om
  * listorna från /nyheter.json efter att sidan laddats.
  *
+ * Sidan navigerar utan omladdning (SPA), så vilken vy som gäller räknas ut
+ * på nytt vid varje DOM-förändring i stället för en gång vid sidladdning.
+ *
  *   /aktuellt/  – alla nyheter, grupperade per år, med filter på kategori
  *   /           – de tre senaste korten
  */
 (function () {
-  var path = location.pathname.replace(/\/+$/, "");
-  if (path === "") path = "/";
-  var arAktuellt = path === "/aktuellt";
-  var arStart = path === "/";
-  if (!arAktuellt && !arStart) return;
-
   var nyheter = null;
   var valdKategori = null;
   var applying = false;
@@ -60,12 +57,20 @@
     );
   }
 
-  function hittaLista() {
+  // Vilken vy som gäller just nu (räknas ut varje gång – SPA byter sida utan omladdning)
+  function vy() {
+    var path = location.pathname.replace(/\/+$/, "");
+    if (path === "") return "start";
+    if (path === "/aktuellt") return "aktuellt";
+    return null;
+  }
+
+  function hittaLista(v) {
     var uls = document.querySelectorAll("ul");
     for (var i = 0; i < uls.length; i++) {
       var c = String(uls[i].className || "");
-      if (arStart && c.indexOf("mt-10") !== -1 && c.indexOf("md:grid-cols-2") !== -1) return uls[i];
-      if (arAktuellt && c.indexOf("space-y-4") !== -1 && c.indexOf("max-w-6xl") !== -1) return uls[i];
+      if (v === "start" && c.indexOf("mt-10") !== -1 && c.indexOf("md:grid-cols-2") !== -1) return uls[i];
+      if (v === "aktuellt" && c.indexOf("space-y-4") !== -1 && c.indexOf("max-w-6xl") !== -1) return uls[i];
     }
     return null;
   }
@@ -111,7 +116,7 @@
     }
 
     var filter = document.getElementById("nyhetsfilter");
-    if (!filter) {
+    if (!filter || !filter.isConnected) {
       filter = document.createElement("div");
       filter.id = "nyhetsfilter";
       filter.className = "mb-8 flex flex-wrap gap-2";
@@ -134,11 +139,13 @@
     if (applying) return;
     applying = true;
     try {
+      var v = vy();
+      if (!v) return;            // artikelsida eller annan sida – inget att göra
       if (!nyheter) return;
-      var ul = hittaLista();
+      var ul = hittaLista(v);
       if (!ul) return;
 
-      if (arStart) {
+      if (v === "start") {
         var sign = nyheter.map(function (n) { return n.slug; }).join(",");
         if (ul.getAttribute("data-nl") !== sign) {
           ul.innerHTML = nyheter.slice(0, 3).map(function (n) { return kort(n, true); }).join("");
@@ -148,7 +155,8 @@
       }
 
       var signA = (valdKategori || "") + "|" + nyheter.map(function (n) { return n.slug; }).join(",");
-      if (ul.getAttribute("data-nl") === signA && document.getElementById("nyhetsfilter")) return;
+      var filterFinns = document.getElementById("nyhetsfilter");
+      if (ul.getAttribute("data-nl") === signA && filterFinns && filterFinns.isConnected) return;
       ritaAktuellt(ul);
       ul.setAttribute("data-nl", signA);
     } finally {
@@ -166,14 +174,25 @@
   });
 
   observer.observe(document.documentElement, { childList: true, subtree: true });
-  applicera();
 
-  fetch("/nyheter.json")
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) {
-      if (!Array.isArray(data)) return;
-      nyheter = data;
+  function ladda() {
+    if (nyheter) {
       applicera();
-    })
-    .catch(function () {});
+      return;
+    }
+    fetch("/nyheter.json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!Array.isArray(data)) return;
+        nyheter = data;
+        applicera();
+      })
+      .catch(function () {});
+  }
+
+  ladda();
+
+  // SPA-navigering: popstate täcker tillbaka-knappen, observer täcker länkklick
+  window.addEventListener("popstate", function () { applicera(); });
+  window.addEventListener("pushstate", function () { applicera(); });
 }());
