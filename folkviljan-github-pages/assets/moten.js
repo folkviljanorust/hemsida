@@ -41,7 +41,7 @@
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data || !data.moten) {
-        box.innerHTML = '<p class="text-muted">Kunde inte läsa möteslistan just nu.</p>';
+        box.innerHTML = '<p class="text-sm text-muted">Kunde inte läsa möteslistan just nu.</p>';
         return;
       }
 
@@ -69,16 +69,12 @@
           var namn = (organ[m.organ] && organ[m.organ].namn) || m.organ;
           html +=
             '<li class="border-t border-line py-4">' +
-            '<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">' +
-            '<span class="inline-block size-2.5 shrink-0 rounded-full ' + farg(m.organ) + '"></span>' +
-            '<span class="font-semibold">' + esc(datumText(m.date)) + "</span>" +
-            (m.time ? '<span class="text-muted">kl. ' + esc(m.time) + "</span>" : "") +
-            "</div>" +
-            '<p class="mt-1 font-display text-xl tracking-tight">' + esc(namn) + "</p>" +
+            '<p class="text-xs font-semibold uppercase tracking-[0.16em] text-muted">' + esc(datumText(m.date)) + (m.time ? " · kl. " + esc(m.time) : "") + "</p>" +
+            '<p class="mt-2 flex items-center gap-3"><span class="size-1.5 shrink-0 rounded-full ' + farg(m.organ) + '"></span><span class="font-display text-2xl tracking-tight">' + esc(namn) + "</span></p>" +
             (m.place ? '<p class="mt-1 text-sm text-muted">' + esc(m.place) + "</p>" : "") +
             (m.open ? '<p class="mt-1 text-sm text-muted">' + esc(m.open) + "</p>" : "") +
             (m.url
-              ? '<a class="mt-2 inline-block text-sm font-semibold text-sea hover:underline" href="' + esc(m.url) + '" target="_blank" rel="noreferrer">Kommunens sida</a>'
+              ? '<a class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-sea hover:underline" href="' + esc(m.url) + '" target="_blank" rel="noreferrer">Kommunens sida</a>'
               : "") +
             "</li>";
         });
@@ -88,6 +84,6 @@
       box.innerHTML = html;
     })
     .catch(function () {
-      box.innerHTML = '<p class="text-muted">Kunde inte läsa möteslistan just nu.</p>';
+      box.innerHTML = '<p class="text-sm text-muted">Kunde inte läsa möteslistan just nu.</p>';
     });
 }());
