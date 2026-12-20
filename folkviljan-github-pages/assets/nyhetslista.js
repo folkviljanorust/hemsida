@@ -7,7 +7,8 @@
  *
  * Sidan navigerar utan omladdning (SPA), så vilken vy som gäller räknas ut
  * på nytt vid varje DOM-förändring, och listan kontrolleras mot det faktiska
- * innehållet innan den ritas om.
+ * innehållet innan den ritas om. Filterraden tas bort igen när sidan inte är
+ * /aktuellt/ – den ligger utanför Reacts lista och städas inte av hydrationen.
  */
 (function () {
   var nyheter = null;
@@ -75,6 +76,11 @@
       if (v === "aktuellt" && c.indexOf("space-y-4") !== -1 && c.indexOf("max-w-6xl") !== -1) return uls[i];
     }
     return null;
+  }
+
+  function taBortFilter() {
+    var filter = document.getElementById("nyhetsfilter");
+    if (filter) filter.remove();
   }
 
   function kategorier() {
@@ -162,10 +168,14 @@
     applying = true;
     try {
       var v = vy();
+      if (v !== "aktuellt") taBortFilter();
       if (!v) return;            // artikelsida eller annan sida – inget att göra
       if (!nyheter) return;
       var ul = hittaLista(v);
-      if (!ul) return;
+      if (!ul) {
+        if (v === "aktuellt") taBortFilter();
+        return;
+      }
 
       var slugar = forvantad(v);
       var filterFinns = true;
