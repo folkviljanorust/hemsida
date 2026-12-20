@@ -5,13 +5,14 @@
  *  - /nyheter.json (nyhetsindex för bannern och nyhetslistorna) från JSON-LD i nyhetssidorna
  *  - <script src="/assets/banner.js" defer> på alla sidor
  *  - <script src="/assets/nyhetslista.js" defer> på alla sidor
+ *  - <script src="/assets/femsaker.js" defer> på alla sidor
  *
  * Innan kopian körs scripts/nyhet.mjs för varje fil i nyheter/, så att en ny
  * nyhet räcker att lägga in som JSON-fil – sidan, listkorten och sitemap
  * genereras då automatiskt vid bygget.
  *
- * HTML:en lämnas i övrigt orörd. Toppbannern och menylänken till /moten/
- * sätts in av banner.js i webbläsaren, efter React-hydreringen.
+ * Rätta rubriken i "Fem saker"-sektionen i startsidans HTML, så den syns
+ * redan innan hydrationen (femsaker.js håller den kvar efteråt).
  */
 import { cpSync, rmSync, mkdirSync, existsSync, writeFileSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -41,6 +42,18 @@ mkdirSync(dist, { recursive: true });
 cpSync(src, dist, { recursive: true });
 writeFileSync(join(dist, "CNAME"), "www.folkviljanorust.se\n");
 writeFileSync(join(dist, ".nojekyll"), "");
+
+// Rubriken i "Fem saker"-sektionen: texten ligger i React-bundlen, men rättas
+// även i HTML:en så att den nya texten syns före hydrationen.
+const GAMMAL_RUBRIK = "Fem saker vi faktiskt ska göra.";
+const NY_RUBRIK = "Fem saker vi faktiskt ska kämpa för.";
+const startSida = join(dist, "index.html");
+if (existsSync(startSida)) {
+  const html = readFileSync(startSida, "utf8");
+  if (html.includes(GAMMAL_RUBRIK)) {
+    writeFileSync(startSida, html.split(GAMMAL_RUBRIK).join(NY_RUBRIK));
+  }
+}
 
 function htmlFiler(dir) {
   const ut = [];
@@ -73,7 +86,7 @@ nyheter.sort((a, b) => (a.date < b.date ? 1 : -1));
 writeFileSync(join(dist, "nyheter.json"), JSON.stringify(nyheter, null, 2) + "\n");
 
 // Skript på alla sidor (inget annat i HTML:en ändras)
-const SKRIPT = ["/assets/banner.js", "/assets/nyhetslista.js"];
+const SKRIPT = ["/assets/banner.js", "/assets/nyhetslista.js", "/assets/femsaker.js"];
 for (const fil of htmlFiler(dist)) {
   let html = readFileSync(fil, "utf8");
   let andrad = false;
