@@ -9,9 +9,10 @@ Oberoende lokalparti på Orust. Den här repot är **källan till hemsidan** och
 ```
 folkviljan-github-pages/   ← redigera här (hela sajten: HTML, CSS, JS, bilder)
 scripts/build.mjs          ← kopierar källan → dist/
+scripts/nyhet.mjs          ← publicerar en nyhet från nyheter/<slug>.json
 dist/                      ← skapas vid build (publiceras, ligger inte i git)
 .github/workflows/         ← deploy vid push till main
-package.json               ← npm run build / npm run dev
+package.json               ← npm run build / npm run dev / npm run nyhet
 ```
 
 | Sökväg | Innehåll |
@@ -46,6 +47,39 @@ npm run build
 ```
 
 Skapar `dist/` från `folkviljan-github-pages/` (plus CNAME och `.nojekyll`).
+
+## Nyheter
+
+En nyhet läggs till i två steg:
+
+1. Skriv `nyheter/<slug>.json` (samma slug används i adressen `/aktuellt/<slug>/`):
+
+```json
+{
+  "slug": "minslug",
+  "date": "2026-10-10",
+  "category": "val",
+  "title": "Rubrik",
+  "excerpt": "Ingress i en eller två meningar.",
+  "body": [
+    "Ett brödtextstycke.",
+    { "intro": "Rubrik före listan:", "items": ["Punkt ett.", "Punkt två."] }
+  ]
+}
+```
+
+2. Kör:
+
+```bash
+npm run nyhet -- <slug>
+```
+
+Scriptet skapar `folkviljan-github-pages/aktuellt/<slug>/index.html` (synlig HTML,
+hydratiserings-payload, meta-taggar och JSON-LD samtidigt), lägger kortet högst i
+listan på `/aktuellt/`, uppdaterar de tre senaste på startsidan och lägger till
+URL:en i `sitemap.xml`. Körningen är idempotent – samma slug kan köras om.
+
+Kategorier finns i `KATEGORIER` i `scripts/nyhet.mjs` (eller sätt `categoryLabel` i JSON-filen).
 
 ## Publicering
 
