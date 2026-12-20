@@ -34,7 +34,7 @@
   function farg(organ) {
     if (organ === "kf") return "bg-sea";
     if (organ === "ks") return "bg-ink";
-    return "bg-line";
+    return "bg-line-strong";
   }
 
   fetch("/moten/moten.json")
