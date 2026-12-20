@@ -2,9 +2,11 @@
  * Bygger dist/ från folkviljan-github-pages/ (källan till hemsidan).
  *
  * Utöver kopian läggs till:
- *  - dynamisk toppbanner (banner.js) på alla sidor
- *  - menylänk och sidfotslänk till /moten/
  *  - /nyheter.json (nyhetsindex för bannern) från JSON-LD i nyhetssidorna
+ *  - <script src="/assets/banner.js" defer> på alla sidor
+ *
+ * HTML:en lämnas i övrigt orörd. Toppbannern och menylänken till /moten/
+ * sätts in av banner.js i webbläsaren, efter React-hydreringen.
  */
 import { cpSync, rmSync, mkdirSync, existsSync, writeFileSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -54,29 +56,13 @@ if (existsSync(aktuellt)) {
 nyheter.sort((a, b) => (a.date < b.date ? 1 : -1));
 writeFileSync(join(dist, "nyheter.json"), JSON.stringify(nyheter, null, 2) + "\n");
 
-// Toppbanner, menylänk och sidfotslänk
-const toppRe = /<div class="bg-sea text-sea-fg"><div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2\.5 sm:px-6">[\s\S]*?<\/div><\/div>/;
-const navRe = /<a class="([^"]*)" href="\/bygga-och-bo">Bygga och bo<\/a>/;
-const fotRe = /<li><a class="text-paper\/80 hover:text-paper" href="\/bygga-och-bo">Bygga och bo<\/a><\/li>/;
-
+// banner.js på alla sidor (inget annat i HTML:en ändras)
 for (const fil of htmlFiler(dist)) {
   let html = readFileSync(fil, "utf8");
-  let andrad = false;
-
-  if (toppRe.test(html)) {
-    html = html.replace(toppRe, '<div id="toppbanner"></div>');
-    andrad = true;
-  }
-  if (!html.includes('href="/moten"')) {
-    html = html.replace(navRe, '<a class="$1" href="/moten">Kommunens möten</a><a class="$1" href="/bygga-och-bo">Bygga och bo</a>');
-    html = html.replace(fotRe, '<li><a class="text-paper/80 hover:text-paper" href="/moten">Kommunens möten</a></li><li><a class="text-paper/80 hover:text-paper" href="/bygga-och-bo">Bygga och bo</a></li>');
-    andrad = true;
-  }
   if (!html.includes("/assets/banner.js")) {
     html = html.replace("</body>", '<script src="/assets/banner.js" defer></script></body>');
-    andrad = true;
+    writeFileSync(fil, html);
   }
-  if (andrad) writeFileSync(fil, html);
 }
 
 console.log("Byggt dist/ från folkviljan-github-pages/ (" + nyheter.length + " nyheter i nyhetsindexet)");
