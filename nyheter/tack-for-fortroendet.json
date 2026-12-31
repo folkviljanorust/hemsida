@@ -1,0 +1,22 @@
+{
+  "slug": "tack-for-fortroendet",
+  "date": "2026-12-31",
+  "category": "parti",
+  "categoryLabel": "Från partiet",
+  "title": "Tack för förtroendet. Nu fortsätter vi kämpa för Orust.",
+  "excerpt": "2026 blev året då Folkviljan mer än dubblade sitt resultat, från 2 till 5 mandat. Tack alla som röstade. Nu går vi in i 2027 med tre frågor högst på listan.",
+  "body": [
+    "Året som går har varit stort för Folkviljan. I kommunvalet i september fick partiet 11,87 procent och 1 263 röster. Det gav fem mandat, mot två 2022.",
+    "Det förtroendet tar vi på allvar. Tack till var och en som röstade på oss.",
+    {
+      "intro": "Under 2027 kommer vi att kämpa särskilt för tre saker:",
+      "items": [
+        "Bygg i hela kommunen: Ändra översiktsplanen, tillåt enskilda avlopp där det är rimligt och peka ut industritomter längs huvudvägarna. Miljö- och byggnadsnämnden ska hjälpa och guida invånare, inte leta skäl att säga nej.",
+        "Kärnverksamheten först: skola, vård och omsorg skall prioriteras framför entrédörrar, hundrastgårdar och undervattenskonst.",
+        "Sund ekonomi: Inga onödiga nya skulder och taxor och avgifter skall inte finansiera kommunens verksamhet."
+      ]
+    },
+    "I alla frågor sätter vi orustbornas bästa främst. Skola, omsorg, bygglov, föreningsliv och kust. Orust går före allt annat.",
+    "Gott Nytt År!"
+  ]
+}
